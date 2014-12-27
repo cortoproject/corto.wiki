@@ -1,0 +1,1 @@
+Interfaces are representations of Hyve objects for other technologies. Currently there is an XML loader and a JSON serializer.
