@@ -1,5 +1,4 @@
-# C++ Language binding
-This is a place to capture ideas for the C++ language bindings. Ideas from this page will iteratively make it into the corto codebase.
+This is a place to capture ideas for the C++ language binding. Ideas from this page will iteratively make it into the corto codebase.
 
 ## High level vision
 Since the C++ type system and Corto have many things in common, the mapping should aim to be as native as possible. Things like classes, inheritance, references, overloading, overriding, virtual methods can be mapped 1-1 from corto to C++.
