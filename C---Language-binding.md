@@ -24,7 +24,6 @@ The following code shows a simple prototype mapping from a Corto type definition
 #package Zoo
 
 enum MoveKind:: Flying, Walking, Swimming
-enum Color:: Red, Orange, Yellow, Green, Blue
 
 struct Animal::
     int16 construct()
@@ -51,6 +50,7 @@ namespace Zoo {
     };
 
     class Animal : corto::Object {
+    public:
         // Auto-generated constructors
         Animal(); // declare
         Animal(corto::Object parent, std::string name); // declareChild
@@ -73,6 +73,7 @@ namespace Zoo {
     };
 
     class Mammal : public Animal {
+    public:
         // Auto-generated constructors
         Mammal(); // declare
         Mammal(corto::Object parent, std::string name); // declareChild
@@ -94,4 +95,11 @@ namespace Zoo {
         bool fasterThan(Mammal m);
     };
 };
+```
+
+Usage:
+```c++
+Mammal *dog = new Mammal("mans best friend", Walk, true, 20);
+std::cout << dog->nickname() << " runs at " << dog->speed() << "mph" << std::endl;
+delete dog;
 ```
