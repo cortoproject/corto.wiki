@@ -1,6 +1,6 @@
 - [Home](https://github.com/cortoproject/corto/wiki)
 - [Language bindings](https://github.com/cortoproject/corto/wiki/Language bindings)
-    - [C++](https://github.com/cortoproject/corto/wiki/cpp)
+    - [C++](https://github.com/cortoproject/corto/wiki/Cpp-Language-binding)
     - [Python](https://github.com/cortoproject/corto/wiki/python)
 - [Interfaces](https://github.com/cortoproject/corto/wiki/Interfaces)
     - [JSON](https://github.com/cortoproject/corto/wiki/JSON-serializer)
