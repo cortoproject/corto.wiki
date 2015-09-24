@@ -99,7 +99,7 @@ namespace Zoo {
 
 Usage:
 ```c++
-Mammal *dog = new Mammal("mans best friend", Walk, true, 20);
+Mammal *dog = new Mammal("mans best friend", Walking, true, 20);
 std::cout << dog->nickname() << " runs at " << dog->speed() << "mph" << std::endl;
 delete dog;
 ```
