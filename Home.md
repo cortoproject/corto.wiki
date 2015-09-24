@@ -1,1 +1,1 @@
-Welcome to the Corto wiki! * tumbleweed *
+Welcome to the Corto wiki!
