@@ -1,3 +1,4 @@
 - [Home](https://github.com/Seldomberry/Hyve/wiki)
-- [Interfaces](https://github.com/Seldomberry/Hyve/wiki/Interfaces)
-    - [JSON](https://github.com/Seldomberry/Hyve/wiki/JSON-serializer)
+- [Language bindings](https://github.com/cortoproject/corto/wiki/Language bindings)
+- [Interfaces](https://github.com/cortoproject/corto/wiki/Interfaces)
+    - [JSON](https://github.com/cortoproject/corto/wiki/JSON-serializer)
