@@ -50,7 +50,7 @@ namespace Zoo {
         Swimming  
     };
 
-    struct Animal : corto::Object {
+    class Animal : corto::Object {
         // Auto-generated constructors
         Animal(); // declare
         Animal(corto::Object parent, std::string name); // declareChild
@@ -63,13 +63,35 @@ namespace Zoo {
         void move(MoveKind value); // Setter
         MoveKind move(); // Getter
 
-        // Auto-generated update function
+        // Auto-generated define & update function
+        void define(std::string nickname, MoveKind value);
         void update(std::string nickname, MoveKind value);
 
         // To be implemented by user
         int16 construct();
         bool matesWith(Animal a);
-        
+    };
+
+    class Mammal : public Animal {
+        // Auto-generated constructors
+        Mammal(); // declare
+        Mammal(corto::Object parent, std::string name); // declareChild
+        Mammal(std::string nickname, MoveKind value, bool hasFur, uint32 speed); // create
+        Mammal(corto::Object parent, std::string name, std::string nickname, MoveKind value, bool hasFur, uint32 speed); // createChild
+
+        // Auto-generated getters & setters
+        void hasFur(bool value);
+        bool hasFur();
+        void speed(bool value);
+        bool speed();
+
+        // Auto-generated define & update function
+        void define(std::string nickname, MoveKind value, bool hasFur, bool speed);
+        void update(std::string nickname, MoveKind value, bool hasFur, bool speed);
+
+        // To be implemented by user
+        int16 construct();
+        bool fasterThan(Mammal m);
     };
 };
 ```
