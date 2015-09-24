@@ -1,4 +1,6 @@
-- [Home](https://github.com/Seldomberry/Hyve/wiki)
+- [Home](https://github.com/cortoproject/corto/wiki)
 - [Language bindings](https://github.com/cortoproject/corto/wiki/Language bindings)
+    - [C++](https://github.com/cortoproject/corto/wiki/cpp)
+    - [Python](https://github.com/cortoproject/corto/wiki/python)
 - [Interfaces](https://github.com/cortoproject/corto/wiki/Interfaces)
     - [JSON](https://github.com/cortoproject/corto/wiki/JSON-serializer)
