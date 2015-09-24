@@ -6,7 +6,7 @@ Since the C++ type system and Corto have many things in common, the mapping shou
 There are a number of topics which require specific attention (to be filled out):
 
 ### Memory management
-Will the API provide out of the box memory management, or will it leave it up to the user which C++ primitives to use?
+Will the API provide out of the box memory management, or will it leave that up to the user to decide?
 
 ### C++11
 Will the API use C++11 features, or will this cause issues with respect to interoperability?
@@ -16,8 +16,8 @@ Will the C++ API keep local copies of objects, or will it create proxy objects t
 
 ### What else...
 
-## Prototype concept
-The following code shows a simple prototype mapping from a Corto type definition to C++ structures:
+## Example mapping
+The following code shows a simple example mapping from a Corto type definition to C++ structures:
 
 ```
 #package Zoo
