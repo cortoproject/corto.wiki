@@ -6,7 +6,38 @@ Since the C++ type system and Corto have many things in common, the mapping shou
 There are a number of topics which require specific attention (to be filled out):
 
 ### Memory management
-Will the API provide out of the box memory management, or will it leave that up to the user to decide?
+The following example is a likely candidate for how the C++ API will handle references. corto::Object is going to be the base class for all mapped C++ classes:
+```c++
+class Object {
+public:
+    Object(corto::Object parent, std::string name, corto::Type type) {
+        m_o = cx_createChild(parent->m_o, name.c_str(), type->m_o);
+        m_own = true;
+    }
+
+    corto::Object resolve(std::string name) {
+        cx_object o = cx_resolve(m_o, name.c_str());
+        return corto::Object(o);
+    }
+
+    ~Object() {
+        if (m_own) {
+            cx_delete(m_o);
+        } else {
+            cx_release(m_o);
+        }
+    }
+
+private:
+    Object(cx_object o) {
+        m_o = o;
+        m_own = false;
+    }
+
+    bool m_own;
+    cx_object m_o;
+};
+```
 
 ### C++11
 Will the API use C++11 features, or will this cause issues with respect to interoperability?
