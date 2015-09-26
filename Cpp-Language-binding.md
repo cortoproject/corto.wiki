@@ -96,6 +96,14 @@ private:
     cx_SayHello m_delegate;
 }
 ```
+Usage:
+```c++
+SayHello myDelegate ([](std::string name) {
+    std::cout << "Hello " << name << std::endl;
+});
+
+myDelegate.call("Sander");
+```
 
 ### C++11
 Will the API use C++11 features, or will this cause issues with respect to interoperability?
