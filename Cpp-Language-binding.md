@@ -77,6 +77,7 @@ public:
             cx_call(m_delegate.procedure, NULL, name.c_str());
         }
     }
+
 private:
     // A bit of pointer magic to translate from a corto param buffer to the function call
     static fromcorto(cx_function f, void *result, void* params) {
