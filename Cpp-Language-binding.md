@@ -38,6 +38,64 @@ private:
     cx_object m_o;
 };
 ```
+### Procedure mapping
+The API needs a way whereby callbacks can be used with the Corto notification API and with delegates. The std::function class can help out here. Consider the following delegate definition in Corto:
+```
+void SayHello(string name) delegate
+```
+A potential mapping to C++ could be:
+```c++
+class SayHello: corto::Object {
+public:
+    // This code will allow a C++ function to be called from the corto shell & other bindings
+    void bindWithCorto() {
+        if (m_instance.m_o) cx_claim(m_instance.m_o);
+        m_delegate.instance = m_instance.m_o;
+        m_delegate.procedure = cx_function_declareAnonymous(cx_void_o, FALSE, SayHello->parameters);
+        m_delegate.procedure->impl = SayHello_o::fromcorto;
+        m_delegate.procedure->implData = this;
+        cx_define(m_delegate.procedure);
+    }
+
+    SayHello(corto::Object instance, std::function<void(const corto::Object&, std::string)> function) {
+        m_instance = instance;
+        m_method = function;
+        bindWithCorto();
+    }
+
+    SayHello(std::function<void(std::string)> function) {
+        m_instance = corto::Object(NULL);
+        m_function = function;
+        bindWithCorto();
+    }
+
+    // This method can invoke delegates that are implemented in other languages
+    void call(std::string name) {
+        if (m_delegate.instance) {
+            cx_call(m_delegate.procedure, NULL, m_delegate.instance, name.c_str());
+        } else {
+            cx_call(m_delegate.procedure, NULL, name.c_str());
+        }
+    }
+private:
+    // A bit of pointer magic to translate from a corto param buffer to the function call
+    static fromcorto(cx_function f, void *result, void* params) {
+        SayHello *_this = f->implData;
+        if (_this->m_delegate.instance) {
+            m_method(
+                *(cx_object*)params),
+                std::string(*(cx_string*)(cx_word)params + sizeof(cx_object)));
+        } else {
+            m_function(std::string(*(cx_string*)params));
+        }
+    }
+
+    corto::Object m_instance;
+    std::function<const corto::Object&, std::string> m_method;
+    std::function<std::string> m_function;
+    cx_SayHello m_delegate;
+}
+```
 
 ### C++11
 Will the API use C++11 features, or will this cause issues with respect to interoperability?
