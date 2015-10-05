@@ -69,6 +69,7 @@ cx_delete(o); // Number of deletes must match the number of creates
 ```
 
 ### Example 2 (forward declarations)
+This example shows how to create a new Point type using forward declarations. The cx_setref function assignes a references, and updates refcounts accordingly. Note that this code is for demonstration purposes only, there are far better ways to do this (see example 3).
 ```c
 cx_struct Point = cx_declareChild(NULL, "Point", cx_struct_o); // Forward declare new struct type
 cx_member x = cx_declareChild(Point, "x", cx_member_o); // Forward declare new member type
@@ -77,5 +78,14 @@ cx_define(x);
 cx_member y = cx_declareChild(Point, "y", cx_member_o); // Forward declare new member type
 cx_setref(&y->type, cx_int32_o); // Set the type of the member to int32
 cx_define(y);
+cx_define(Point);
+```
+
+### Example 3 (The C binding)
+The C binding generates convenience functions that wrap around cx_declare* and cx_define*, so you can create the same Point type with:
+```
+cx_struct Point = cx_structDeclareChild(NULL, "Point");
+cx_member x = cx_memberCreateChild(Point, "x", cx_int32_o);
+cx_member y = cx_memberCreateChild(Point, "y", cx_int32_o);
 cx_define(Point);
 ```
