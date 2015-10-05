@@ -7,6 +7,7 @@
         - [Object Management](https://github.com/cortoproject/corto/wiki/Object-Management)
         - [Object Reflection](https://github.com/cortoproject/corto/wiki/Reflection)
         - [Object Notifications](https://github.com/cortoproject/corto/wiki/Notifications)
+        - [Replication and Ownership](https://github.com/cortoproject/corto/wiki/Replication)
     - [Type system](https://github.com/cortoproject/corto/wiki/Type-System)
     - [C binding](https://github.com/cortoproject/corto/wiki/C-binding)
 - [New feature discussions](https://github.com/cortoproject/corto/wiki/New-feature)
