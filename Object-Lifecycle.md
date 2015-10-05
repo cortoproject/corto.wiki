@@ -20,7 +20,7 @@ void *a;
 void *b = &a;
 a = &b;
 ```
-Since Corto is a data-driven framework, we'd have to reduce the above to a CRUD scheme, which would look like this (pseudo code):
+Since Corto is a data-driven framework, we have to reduce the above to a CRUD scheme, which would look like this (pseudo code):
 ```
 create a;
 create b with initial value &a
