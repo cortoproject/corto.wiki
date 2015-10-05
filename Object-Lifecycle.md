@@ -1,0 +1,35 @@
+## Overview
+The object lifecycle, or state will tell you how you should interpret the object value, or whether something has gone wrong during creation of the object. The object state is set by a number of different stages in the object lifecycle:
+
+### Creation
+During the creation stage, an object receives the DECLARED state. Creation is the first thing that happens to an object, and ensures that it is properly allocated and that functionality of object attributes is properly initialized. During the creation stage, the initializer is invoked.
+
+### Initialization
+During initialization, the initializer of the object's type is invoked. An initializer is a function that allows you to provide a default value for an object, before anything else happens with it. When the initializer succeeds, the object will receive the VALID state. If the initializer fails (it returns a non-zero value), the object is immediately deleted, and the function that attempted to create the object will return NULL.
+
+### Construction
+During construction, the constructor of the object's type is invoked. Constructors are only available for class and procedure types. For a detailed explanation on why this is, see the documentation on classes & procedures. When the constructor is successfully invoked (it returns a non-zero value), the object receives the DEFINED state. 
+
+### Destruction
+During destruction, the destructor of an object is invoked. Destructors are only available for class and procedure types. For a detailed explanation of why this is, see the documentation on classes & procedures. After the destructor is invoked, the object will receive the DESTRUCTED state. During this step, the object will also release its references to other objects. The value of an object in the DESTRUCTED state should not be interpreted. Typically, objects are collected by the memory allocator directly after they are destructed, however, when there are object cycles, references to DESTRUCTED objects can occur.
+
+## Rationale
+The reason behind the DECLARED & DEFINED states comes from the requirement to being able to declare objects before they are constructed. This allows for declaratively creating object cycles using forward declarations. Object cycles in an imperative language are typically created like this (C):
+```c
+void *a;
+void *b = &a;
+a = &b;
+```
+Since Corto is a data-driven framework, we'd have to reduce the above to a CRUD scheme, which would look like this (pseudo code):
+```
+create a;
+create b with initial value &a
+update a with value &b
+```
+An observer of the above would see the following values:
+```
+update (a = null)
+update (b = &a)
+update (a = &b)
+```
+Depending on the semantics of the application, `(a = null)` may be a problem. If both a and b would have a NOT_NULL restriction, it would be impossible to create the above objects. 
