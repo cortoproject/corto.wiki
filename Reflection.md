@@ -11,7 +11,7 @@ Objects in Corto are described by metadata. They have a state, attributes, type,
 
 ### Available for SCOPED objects
 ##### cx_string cx_nameof(cx_object object)
-##### cx_string cx_parentof(cx_object object)
+##### cx_object cx_parentof(cx_object object)
 ##### cx_string cx_fullname(cx_object object, cx_id buffer)
 
 ## Available for PERSISTENT objects
