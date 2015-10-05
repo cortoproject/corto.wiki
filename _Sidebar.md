@@ -9,7 +9,7 @@
         - [Object Notifications](https://github.com/cortoproject/corto/wiki/Notifications)
     - [Type system](https://github.com/cortoproject/corto/wiki/Type-System)
     - [C binding](https://github.com/cortoproject/corto/wiki/C-binding)
-- New feature discussions
+- [New feature discussions](https://github.com/cortoproject/corto/wiki/New-feature)
     - [Language bindings](https://github.com/cortoproject/corto/wiki/Language bindings)
         - [C++](https://github.com/cortoproject/corto/wiki/Cpp-Language-binding)
         - [Python](https://github.com/cortoproject/corto/wiki/python)
