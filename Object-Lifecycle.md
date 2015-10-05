@@ -16,7 +16,12 @@ A constructor, in contrary to typical OOP frameworks, has no parameter list. Ins
 During destruction, the destructor of an object is invoked. Destructors are only available for class and procedure types. For a detailed explanation of why this is, see the documentation on classes & procedures. After the destructor is invoked, the object will receive the DESTRUCTED state. During this step, the object will also release its references to other objects. The value of an object in the DESTRUCTED state should not be interpreted. Typically, objects are collected by the memory allocator directly after they are destructed, however, when there are object cycles, references to DESTRUCTED objects can occur.
 
 ## Rationale
-The reason behind the DECLARED & DEFINED states comes from the requirement to being able to declare objects before they are constructed. This allows for declaratively creating object cycles using forward declarations. Object cycles in an imperative language are typically created like this (C):
+The reason behind the DECLARED & DEFINED states is twofold. The first reason is that, because Corto is a data-driven framework, behavior has to be data-driven (behavior should be invoked on either a create, update or delete). This includes invoking an object constructor (which is behavior). The result of this is that object data can be synchronized from another source, and constructed without requiring remote method invocation.
+
+This means that before an object constructor is called, its value must be set, which implies that there must be an object state *before* construction. That is the DECLARED state.
+
+
+The second reason is that it allows for declaratively creating object cycles using forward declarations. Object cycles in an imperative language are typically created like this (C):
 ```c
 void *a;
 void *b = &a;
