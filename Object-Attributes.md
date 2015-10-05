@@ -17,3 +17,6 @@ The object is part of the Corto object hierarchy. Scoped objects have a name and
 
 ### DEFAULT
 When DEFAULT is specified, the core will determine based on the object type what attributes it shall receive. All objects will be created with the OBSERVABLE attribute. All non-void objects will be created with the WRITABLE attribute. When in addition to DEFAULT the SCOPED attribute is enabled, PERSISTENT will be enabled as well (SCOPED is enabled whenever you use the cx_declareChild or cx_createChild calls).
+
+## Rationale
+The reason behind having object attributes is resource consumption. While a simple approach might always enable all attributes, this would consume quite a bit of memory, since each attribute adds overhead to an object. Corto automatically optimizes attributes based on object type, but a user can exercise control over the attributed with which objects are created, by using the `cx_setAttr` call.
