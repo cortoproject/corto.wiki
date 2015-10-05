@@ -11,8 +11,8 @@ observable, lockable etc.
 #### [Object Management](https://github.com/cortoproject/corto/wiki/Object-Management)
 API calls for creating, updating and deleting objects. 
 
-#### [Reflection](https://github.com/cortoproject/corto/wiki/Reflection)
+#### [Object Reflection](https://github.com/cortoproject/corto/wiki/Reflection)
 API calls for retrieving metadata about objects
 
-#### [Notifications](https://github.com/cortoproject/corto/wiki/Notifications)
+#### [Object Notifications](https://github.com/cortoproject/corto/wiki/Notifications)
 API calls for catching notifications.
