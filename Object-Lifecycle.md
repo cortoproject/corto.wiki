@@ -26,10 +26,22 @@ create a;
 create b with initial value &a
 update a with value &b
 ```
-An observer of the above would see the following values:
+An observer for updates would see the following notifications for a and b:
 ```
 update (a = null)
 update (b = &a)
 update (a = &b)
 ```
-Depending on the semantics of the application, `(a = null)` may be a problem. If both a and b would have a NOT_NULL restriction, it would be impossible to create the above objects. 
+Depending on the semantics of the application, `(a = null)` may be a problem. If both a and b would have a NOT_NULL restriction, it would be impossible to create the above objects. Thus, to properly address the above scenario we need to allow for a forward declaration. In full, the above now looks like this:
+```
+declare a
+declare b
+define b with initial value &a
+define a with initial value &b
+```
+The same observer would now see the following notifications:
+```
+update (b = &a)
+update (a = &b)
+```
+Which is exactly what we want.
