@@ -22,7 +22,7 @@ a = &b;
 ```
 Since Corto is a data-driven framework, we have to reduce the above to a CRUD scheme, which would look like this (pseudo code):
 ```
-create a;
+create a
 create b with initial value &a
 update a with value &b
 ```
