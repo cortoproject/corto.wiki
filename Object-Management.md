@@ -83,7 +83,7 @@ cx_define(Point);
 
 ### Example 3 (The C binding)
 The C binding generates convenience functions that wrap around cx_declare* and cx_define*, so you can create the same Point type with:
-```
+```c
 cx_struct Point = cx_structDeclareChild(NULL, "Point");
 cx_member x = cx_memberCreateChild(Point, "x", cx_int32_o);
 cx_member y = cx_memberCreateChild(Point, "y", cx_int32_o);
