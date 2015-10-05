@@ -89,3 +89,4 @@ cx_member x = cx_memberCreateChild(Point, "x", cx_int32_o);
 cx_member y = cx_memberCreateChild(Point, "y", cx_int32_o);
 cx_define(Point);
 ```
+For more exhaustive documentation on convenience functions, see the C binding.
