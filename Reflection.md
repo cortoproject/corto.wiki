@@ -14,6 +14,6 @@ Objects in Corto are described by metadata. They have a state, attributes, type,
 ##### cx_object cx_parentof(cx_object object)
 ##### cx_string cx_fullname(cx_object object, cx_id buffer)
 
-## Available for PERSISTENT objects
+### Available for PERSISTENT objects
 ##### cx_time cx_timestampof(cx_object o);
 ##### cx_object cx_ownerof(cx_object o);
