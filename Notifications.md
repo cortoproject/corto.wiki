@@ -180,3 +180,15 @@ Send an UPDATE notification for the provided observable. `cx_updateBegin` must b
 
 ##### cx_int32 cx_updateCancel(cx_object observable)
 *UNSTABLE* Unlock the observable without sending a notification.
+
+##### cx_int32 cx_readBegin(cx_object object)
+Begin reading an object. This will take a readlock on the object. Many threads can obtain a readlock at the same time.
+
+##### cx_int32 cx_readEnd(cx_object object)
+Release the object for writing. All threads holding a readlock must release the lock in order for a write lock to be obtained.
+
+##### cx_int32 cx_lock(cx_object object)
+Obtain a write lock to an object without the intention of triggering an update.
+
+##### cx_int32 cx_unlock(cx_object object)
+Unlock an object without triggering an update.
