@@ -37,7 +37,7 @@ define b with initial value &a (b now points to a DEFINED object)
 ```
 Note that when both `a` and `b` would specify `DEFINED` as their required state, this introduces a problem. Currently, this scenario is not yet handled by Corto. **Users must take care to not imperatively create graphs where objects have cyclic `DEFINED` dependencies (they cannot be created declaratively).**
 
-Because of the above issue, future versions of Corto may disallow the use of `DEFINED` references for non-constant objects (objects of whose value can be modified after they have been defined).
+Because of the above issue, future versions of Corto may disallow the use of `DEFINED` references for non-constant objects (objects of whose value can be modified imperatively after they have been defined).
 
 The following class definitions use this mechanism to enforce ordering of dependencies:
 ```
