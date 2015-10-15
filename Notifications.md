@@ -143,16 +143,3 @@ void main() {
 ##### cx_int32 cx_updateTry(cx_object observable);
 ##### cx_int32 cx_updateEnd(cx_object observable);
 ##### cx_int32 cx_updateCancel(cx_object observable);
-
-##### cx_type cx_typeof(cx_object object)
-Returns the type of an object.
-
-###### object
-The object of which to return the type;
-
-###### Example
-```c
-if (cx_typeof(o)->kind == CX_PRIMITIVE) {
-    printf("object is of a primitive type\n");
-}
-```
