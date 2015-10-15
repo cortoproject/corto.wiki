@@ -60,6 +60,19 @@ This solves the feedback problem. When an update from the database triggers an u
 In most distributed systems, monitoring state is not enough. A system also needs to be able to respond to outside triggers. However, this seems to conflict with ownership as described above. When ownership prevents changing a remote object, how can a user influence behavior remotely? There are two mechanisms that enable this; remote method invocation and requested vs. actual values.
 
 ### Remote method invocation
+Remote method invocation is perhaps the most widely applied mechanism for controlling remote objects. It is a useful pattern for single-shot requests that lose their validity after they have been processed. Also, in order to build robust systems, RMI should not assume that a value is actually received. Failing to do so requires in a worst-case scenario accumulating many requests that can exhaust resources, or, in a "properly" flow controlled system, block the requesting application. 
+
+Sometimes additional control mechanisms are added to make dangling requests timeout, which adds new layers of complexity to an already brittle approach. Specifying too short of a timeout unnecessarily couples client and server, where a temporarily unresponsive server can cause unnecessary drops of requests. Timeouts that are too long cause the behavior that is described above, and at best cause applications to seem unresponsive. Cleaning up dangling requests also implies a garbage collector, which reduces predictability of a system.
+
+It should therefore be noted that remote method invocation, while being a solid pattern for many use cases, should be applied with restraint, and only within the boundaries described above.
+
+Having said that, Corto fully supports the single-shot usecase, and integrates RMI with ownership to hide the complexities of distributed computing. In essence, Corto will always forward a method invocation to the process that owns the object. This is done in a way that is completely transparent for a user. The following code may or may not result in a remote method invocation of the `sell` method, depending on who owns the instance:
+```c
+LemonadeStore myStore = cx_resolve(NULL, "strawberrycircus");
+LemonadeStore_sell(store, 10); // May be executed remotely
+```
+ 
+
 ### Requested vs. actual values
 
 ## Object persistency
