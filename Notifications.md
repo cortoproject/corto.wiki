@@ -143,7 +143,11 @@ void main() {
 ```
 
 ##### cx_int32 cx_silence(cx_object _this, cx_observer observer, cx_eventMask mask, cx_object observable);
+Unsubscribe for an object. The provided parameters must be equal to the ones provided to a `cx_listen` call.
+
 ##### cx_bool cx_listening(cx_object observable, cx_observer, cx_object _this);
+*UNSTABLE* Check whether the observer is listening for the observable.
+
 ##### cx_int32 cx_update(cx_object observable);
 ##### cx_int32 cx_updateBegin(cx_object observable);
 ##### cx_int32 cx_updateTry(cx_object observable);
