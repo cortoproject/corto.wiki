@@ -50,6 +50,11 @@ class Bar::
 ```
 
 ## Feedback prevention
+A problem that a naive two-way replicating mechanism could run into is feedback. Take for example a database connector that is replicating table X. Suppose a row in X changes, sending a notification to the connector. The connector synchronizes this change to the Corto store, which triggers an update. The connector would catch its own event, which it would then synchronize back to the database, which then could again trigger the replicator, etc.
+
+This problem is elegantly addressed with a concept called *ownership*. Ownership means that each object gets assigned an owner. Corto interprets this information to decide whether an object is owned by its local process, or whether the object originates from a remote source. Objects from a remote source should not be updated by the local process, and updates on a local object from a remote source shouldn't be accepted. Corto will also not notify the owner when it is responsible for the notification. For example, when the database connector updates object A, that notification won't be delivered to the observable of the database connector.
+
+This solves the feedback problem. When an update from the database triggers an update in Corto, the Corto notification will not be delivered to the database connector because it is the origin of the event. Also, when writing a locally owned object B to the database, the subsequent database trigger will be discarded by the database connector because object B is locally owned, and as such any change coming from another source should be discarded.
 
 ## Control and Monitoring
 ### Remote method invocation
