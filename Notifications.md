@@ -93,12 +93,13 @@ void main() {
 
 ###### Example #3
 ```c
+// Implementation of the post method
 void myDispatcher_post(cx_function f, void *result, void *args) {
     printf("dispatcher invoked!\n");
 }
 
-// Create a dispatcher from scratch (this is *much* easier when using code
-// generation
+// Create a dispatcher from scratch (this is *much* easier 
+// when using code generation)
 cx_object createDispatcher() {
     // Create a class that implements the dispatcher interface
     cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
@@ -107,10 +108,7 @@ cx_object createDispatcher() {
     // Let the class implement the dispatcher interface
     cx_interfaceseqAppend(c->implements, cx_dispatcher_o);
     // Define the class
-    if (cx_define(c)) {
-        cx_error("failed to define class ('%s')", cx_lasterr());
-        return NULL;
-    }
+    cx_define(c);
     // Create an instance of the class that we just created
     return cx_create(NULL, c);
 }
@@ -125,9 +123,7 @@ CX_OBSERVER(on_update) {
 void main() {
     cx_observer onUpdate = cx_observerCreate(0, NULL, on_update);
     cx_object dispatcher = createDispatcher();
-    if (cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, dispatcher)) {
-        cx_error("failed to listen for updates of children of object (%s)", cx_lasterr());
-    }
+    cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, dispatcher);
 }
 ```
 
