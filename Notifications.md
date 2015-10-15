@@ -92,6 +92,13 @@ void main() {
 
 ###### Example #3 - using a dispatcher
 ```c
+// Create a dispatcher from scratch. This is *much* easier 
+// when using code generation. The following code creates
+// and implements the following class:
+//
+// class myDispatcher: implements={dispatcher}::
+//     void post(event e)
+
 // Implementation of the post method
 void myDispatcher_post(cx_object this, cx_event event) {
     cx_observableEvent e = cx_observableEvent(event);
@@ -106,8 +113,7 @@ void _myDispatcher_post(cx_function f, void *result, void *args) {
     myDispatcher_post(*args, ((cx_object*)args)[1]);
 }
 
-// Create a dispatcher from scratch (this is *much* easier 
-// when using code generation)
+// Create the myDispatcher class & instance
 cx_object createDispatcher() {
     // Create a class that implements the dispatcher interface
     cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
