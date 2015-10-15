@@ -41,10 +41,10 @@ The following class definitions use this mechanism to enforce ordering of depend
 ```
 class Bar // Forward declare B
 class Foo::
-    m: Bar, state=DECLARED
+    m: Bar, state=DECLARED|DEFINED // References may be DECLARED or DEFINED
 
 class Bar::
-    m: Foo, state=DEFINED
+    m: Foo, state=DEFINED // References must be DEFINED
 ```
 
 ## Feedback prevention
