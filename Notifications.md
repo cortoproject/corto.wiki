@@ -148,8 +148,35 @@ Unsubscribe for an object. The provided parameters must be equal to the ones pro
 ##### cx_bool cx_listening(cx_object observable, cx_observer, cx_object _this);
 *UNSTABLE* Check whether the observer is listening for the observable.
 
-##### cx_int32 cx_update(cx_object observable);
-##### cx_int32 cx_updateBegin(cx_object observable);
-##### cx_int32 cx_updateTry(cx_object observable);
-##### cx_int32 cx_updateEnd(cx_object observable);
+##### cx_int32 cx_update(cx_object observable)
+Update a `VOID` object. `VOID` objects have no value, and thus can be updated with a single call (they don't need to be locked). Objects that are owned by a replicator can only be updated by the thread that has the owner set to that replicator. Attempting to update from a thread that has a different owner will result in a failure.
+
+Attempting to call this function on a non `VOID` object will fail. Use `cx_updateBegin` for that.
+
+###### Result
+Zero if success, nonzero if failed.
+
+##### cx_int32 cx_updateBegin(cx_object observable)
+Begin updating a non `VOID` object. This function, when successful, write-locks the object, so the value can be safely modified. This function, when successful, should be followed by a `cx_updateEnd`. No notification will be sent until `cx_updateEnd` is called. Objects that are owned by a replicator can only be updated by the thread that has the owner set to that replicator. Attempting to update from a thread that has a different owner will result in a failure.
+
+Attempting to call this function on a `VOID` object will fail. Use `cx_update` for that.
+
+###### Example
+```
+cx_int32 *i = cx_int32CreateChild(NULL, "i", 10);
+if (cx_updateBegin(i)) {
+    *i = 20;
+    cx_updateEnd(i);
+} else {
+    cx_error("update of i failed: %s", cx_lasterr());
+}
+```
+
+##### cx_int32 cx_updateTry(cx_object observable)
+*UNSTABLE* Same as `cx_updateBegin`, but won't attempt to lock the object when it is already locked.
+
+##### cx_int32 cx_updateEnd(cx_object observable)
+Send an UPDATE notification for the provided object. 
+
+
 ##### cx_int32 cx_updateCancel(cx_object observable);
