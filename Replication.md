@@ -57,9 +57,11 @@ This problem is elegantly addressed with a concept called *ownership*. Ownership
 This solves the feedback problem. When an update from the database triggers an update in Corto, the Corto notification will not be delivered to the database connector because it is the origin of the event. Also, when writing a locally owned object B to the database, the subsequent database trigger will be discarded by the database connector because object B is locally owned, and as such any change coming from another source should be discarded.
 
 ## Control and Monitoring
+In most distributed systems, monitoring state is not enough. A system also needs to be able to respond to outside triggers. However, this seems to conflict with ownership as described above. When ownership prevents changing a remote object, how can a user influence behavior remotely? There are two mechanisms that enable this; remote method invocation and requested vs. actual values.
+
 ### Remote method invocation
 ### Requested vs. actual values
 
 ## Object persistency
-
-## Object caching
+### Object suspending
+### Object caching
