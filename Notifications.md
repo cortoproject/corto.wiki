@@ -96,6 +96,7 @@ void main() {
 void myDispatcher_post(cx_object this, cx_event event) {
     cx_observableEvent e = cx_observableEvent(event);
     printf("dispatcher invoked for '%s'\n", cx_nameof(e->observable));
+    cx_release(event);
 }
 
 // A bit of manual labor to unpack the args buffer into proper
