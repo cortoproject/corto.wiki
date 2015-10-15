@@ -58,6 +58,7 @@ This solves the feedback problem. When an update from the database triggers an u
 
 ## Control and Monitoring
 ### Remote method invocation
+### Requested vs. actual values
 
 ## Object persistency
 
