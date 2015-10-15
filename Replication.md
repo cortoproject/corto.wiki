@@ -82,8 +82,8 @@ An interesting property of requested values is that they can be persisted. This 
 ## Object persistency
 Persistency is the capability of storing the value of an object for a prolonged amount of time. This doesn't necessarily have to be on a disk-based system, storing objects in memory is also a form of persistency. There are interesting side-effects when translating from one persistent medium to another, and this is an area where semantics have to be picked very carefully in order to realize behavior that is both seamless and makes sense.
 
-Suppose I have an application that creates a lemonade store object. This lemonade store contains my administration of inventory and balance. When the store/app shuts down at night, this state needs to be persisted, so it is synchronized to a database. This app could look like this:
-
+### Object suspending
+The first issue to address is object suspension. Suppose I have an application that creates a lemonade store object. This lemonade store contains my administration of inventory and balance. When the store/app shuts down at night, this state needs to be suspended so that I don't lose my administration. This app could look like this:
 ```c
 void main() {
     Lemonade_Store myStore = Lemonade_StoreCreateChild(
@@ -104,6 +104,14 @@ void main() {
     }
 }
 ```
+Suppose the store makes 3 transactions on the first day, which puts the balance at 3, and inventory at 7. This state is synchronized with the database. However, when the next day the store app is restarted, the above code would (with naive semantics) reinsert the initial values, which would reset my balance and inventory! That is obviously not what is required. In order to address this problem, some common sense is needed. Key to realize here is that the CreateChild call in the above code intends to provide an *initial* value. This value loses its validity upon the first time the object is updated.
 
-### Object suspending
+Therefore, if there is a connector in the system that has a value beyond the provided initial value, it should always be allowed to overwrite the initial value. This alone doesn't solve the issue though. We are now left with a system that temporarily exposes the initial value (until a connector decides to synchronize its latest value), even when there is a newer value available.
+
+To address this, we must leave an object in its `DECLARED` state until a value is provided from disk. Whenever an object is about to be defined, Corto will first check if there are connectors that have this object available. If this is the case, Corto will not define the object, but will leave this to the connector. This way, an object won't go to DEFINED, and thus won't expose an intermediate state.
+
+Note that this may not always be a problem. In some systems it may be desirable to show the initial value, as this may increase responsiveness at startup (it's better to show something rather than nothing). However, in our lemonade store example this would be unfortunate, since the store owner might mistakingly think that he has 10 glasses in his inventory, while actually there are only 7.
+
+If the latter is a concern, a developer must take care to create the connector **before** creating the object. Otherwise, Corto has no way of knowing whether there is a connector that contains the object, which will result in the object being defined with the initial value. If this is of no concern, it doesn't matter when the connector is added to the application.
+
 ### Object caching
