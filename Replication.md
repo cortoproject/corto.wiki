@@ -1,0 +1,46 @@
+A key capability of Corto is the seamless replication of data between applications, using any technology. Seamless for us means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
+
+Data replication is a complicated topic, and thus realizing the above requires some "magic" on Corto's behalf. This page describes that magic, and is for anyone who wants to understand what makes Corto tick.
+
+## Object graph synchronization
+At the heart of Corto is the capability to synchronize any *object graph*. An object graph contains all the objects in the corto store, including all object relationships. Corto assumes that the *state* of the Corto objects represent the state of the application. Thus, replicating this state should replicate the application. Any application state that is not captured by objects cannot be synchronized by Corto. The following sections describe issues that arise while synchronizing object graphs.
+
+### Object cycles
+To replicate an application, Corto must exactly reproduce the state, without intermediate states. Thus, if a store contains two objects (A, B) and A depends on B, while B depends on A, this circular reference introduces a problem. In a relational scheme such a problem could be resolved with a transaction, where A and B are inserted simultaneously. However, this solution is hardly scalable, since it requires all objects in a cycle to be locked. Also, due to the heterogeneous nature of Corto (objects partaking in a cycle might be synchronized by different connectors) it would be a weak mechanism to require all data to be available before releasing it. This could easily make a system non-responsive.
+
+In any imperative language, one could create the above cycle like this:
+```c
+void *a;
+void *b = &a;
+a = &b;
+```
+However, attempting to replicate data using such a mechanism would result in an intermediate state for `a` (undefined) whereas this state did not necessarily exist in the original dataset. This can result in undesirable side effects. Since constructors in Corto are called whenever an object is first assigned its value, the constructor for `a` in the above example would be called when `a` has the value `undefined`. A constructor acting upon this value would exhibit undesirable behavior, since this value should not have been there in the first place.
+
+Corto addresses the above with forward declarations. Consider this (pseudo) code:
+```
+declare a
+declare b
+define b with initial value &a (constructor for b is called when b is set to a)
+define a with initial value &b (constructor for a is called when a is set to b)
+```
+This eliminates any undesired side effects, since both constructors are called when the object values are no longer in an undefined (or rather, initial) state. Still, this does not address all problems. In the above example, `b` points to a `DECLARED` object, whereas in the original object graph this might have never happened. The constructor of `b` might have depended on `a` being DEFINED (the constructor could read the value of `a`).
+
+In Corto, this problem is handled by the type system. It allows a user to express whether a reference to another object is allowed to be just `DECLARED` or whether it must be `DEFINED`. Suppose that `b` required its reference to be `DEFINED`, then Corto would have synchronized the above like this:
+```
+declare a
+declare b
+define a with initial value &b (construct a first)
+define b with initial value &a (b now points to a DEFINED object)
+```
+Note that when both `a` and `b` would specify `DEFINED` as their required state, this introduces a problem. Currently, this scenario is not yet handled by Corto. **Users must take care to not imperatively create graphs where objects have cyclic `DEFINED` dependencies (they cannot be created declaratively).**
+
+### Object dependencies
+
+## Feedback prevention
+
+## Control and Monitoring
+### Remote method invocation
+
+## Object persistency
+
+## Object caching
