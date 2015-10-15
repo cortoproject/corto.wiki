@@ -105,7 +105,7 @@ printf("parent of object is %s\n", cx_nameof(cx_parentof(o)));
 ```
 
 ##### cx_string cx_fullname(cx_object object, cx_id buffer)
-Returns the fully scoped name of an object (for example `::Foo::Bar`).
+*UNSTABLE* Returns the fully scoped name of an object (for example `::Foo::Bar`).
 
 ###### object
 The object of which to return the fully scoped name.
