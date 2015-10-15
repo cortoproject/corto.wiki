@@ -94,8 +94,16 @@ void main() {
 ###### Example #3
 ```c
 // Implementation of the post method
-void myDispatcher_post(cx_function f, void *result, void *args) {
-    printf("dispatcher invoked!\n");
+void myDispatcher_post(cx_object this, cx_event event) {
+    cx_observableEvent e = cx_observableEvent(event);
+    printf("dispatcher invoked for '%s'\n", cx_nameof(e->observable));
+}
+
+// A bit of manual labor to unpack the args buffer into proper
+// arguments (this is typically done by a code generator, don't
+// do this in production code).
+void _myDispatcher_post(cx_function f, void *result, void *args) {
+    myDispatcher_post(*args, ((cx_object*)args)[1]);
 }
 
 // Create a dispatcher from scratch (this is *much* easier 
@@ -104,7 +112,7 @@ cx_object createDispatcher() {
     // Create a class that implements the dispatcher interface
     cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
     // Create the method object for the post method
-    cx_methodCreateChild(c, "post(event e)", NULL, FALSE, FALSE, myDispatcher_post);
+    cx_methodCreateChild(c, "post(event e)", NULL, FALSE, FALSE, _myDispatcher_post);
     // Let the class implement the dispatcher interface
     cx_interfaceseqAppend(c->implements, cx_dispatcher_o);
     // Define the class
