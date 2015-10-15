@@ -104,7 +104,7 @@ cx_object createDispatcher() {
     // Create a class that implements the dispatcher interface
     cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
     // Create the method object for the post method
-    cx_methodCreateChild(c, "post(event e)", myDispatcher_post);
+    cx_methodCreateChild(c, "post(event e)", NULL, FALSE, FALSE, myDispatcher_post);
     // Let the class implement the dispatcher interface
     cx_interfaceseqAppend(c->implements, cx_dispatcher_o);
     // Define the class
