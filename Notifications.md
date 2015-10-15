@@ -68,7 +68,8 @@ CX_OBSERVER(on_update) {
 // Create an observer that listens to updates of children of the root object.
 // The constructor of `observer` invokes cx_listen.
 void main() {
-    cx_observer onUpdate = cx_observerCreate(root_o, CX_ON_UPDATE | CX_ON_SCOPE, on_update);
+    cx_observer onUpdate = cx_observerCreate(
+        root_o, CX_ON_UPDATE | CX_ON_SCOPE, on_update);
 }
 ```
 
@@ -85,9 +86,7 @@ CX_OBSERVER(on_update) {
 // subscribe for updates of children of the root object (same as above).
 void main() {
     cx_observer onUpdate = cx_observerCreate(0, NULL, on_update);
-    if (cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, NULL)) {
-        cx_error("failed to listen for updates of children of object (%s)", cx_lasterr());
-    }
+    cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, NULL);
 }
 ```
 
@@ -112,7 +111,8 @@ cx_object createDispatcher() {
     // Create a class that implements the dispatcher interface
     cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
     // Create the method object for the post method
-    cx_methodCreateChild(c, "post(event e)", NULL, FALSE, FALSE, _myDispatcher_post);
+    cx_methodCreateChild(
+        c, "post(event e)", NULL, FALSE, FALSE, _myDispatcher_post);
     // Let the class implement the dispatcher interface
     cx_interfaceseqAppend(c->implements, cx_dispatcher_o);
     // Define the class
