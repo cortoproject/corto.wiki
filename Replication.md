@@ -1,6 +1,6 @@
 A key capability of Corto is the seamless replication of data between applications, using any technology. Seamless for us means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
 
-Data replication is a complicated topic, and thus realizing the above requires some "magic" on Corto's behalf. This page describes that magic, and is for anyone who wants to understand what makes Corto tick.
+Data replication is a complicated topic, and thus realizing the above requires some "magic" on Corto's behalf. This page describes that magic, and is for anyone who wants to understand what makes Corto tick. The following mechanisms are best practices derived from actual distributed systems, with enhanced, carefully chosen semantics in order to make the above promise (seamless data replication) possible.
 
 ## Object graph synchronization
 At the heart of Corto is the capability to synchronize any *object graph*. An object graph contains all the objects in the corto store, including all object relationships. Corto assumes that the *state* of the Corto objects represent the state of the application. Thus, replicating this state should replicate the application. Any application state that is not captured by objects cannot be synchronized by Corto. The following sections describe issues that arise while synchronizing object graphs.
@@ -77,8 +77,10 @@ In control scenarios where RMI cannot be applied, the requested vs. actual patte
 
 This pattern again is closely related to ownership. The process that owns the object only owns the actual value. The requested value is owned by the remote process. This means that the requested value can be changed by anyone, whereas the actual value can only be changed by the local process, which is exactly the desired behavior.
 
-An interesting property of requested values is that they can be persisted. This makes them ideal for provisioning configuration data, where the desired state of a system can be stored in a persistent medium, which then upon system startup is synchronized to the processes that own the objects. This makes the actual vs. requested pattern much more robust than RMI. Since this pattern is state-based, it works nicely in eventually consistent systems where a process may miss intermediate (requested) states, but should *eventually* be updated to the latest state.
+An interesting property of requested values is that they can be persisted. This makes them ideal for provisioning configuration data, where the desired state of a system can be stored in a persistent medium, which then upon system startup is synchronized to the processes that own the objects. This makes the actual vs. requested pattern much more robust than RMI. Since this pattern is state-based, it works nicely in eventually consistent systems where a process may miss intermediate (requested) states, but should *eventually* receive to the latest (requested) state.
 
 ## Object persistency
+
+
 ### Object suspending
 ### Object caching
