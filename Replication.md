@@ -60,7 +60,7 @@ This solves the feedback problem. When an update from the database triggers an u
 In most distributed systems, monitoring state is not enough. A system also needs to be able to respond to outside triggers. However, this seems to conflict with ownership as described above. When ownership prevents changing a remote object, how can a user influence behavior remotely? There are two mechanisms that enable this; remote method invocation and requested vs. actual values.
 
 ### Remote method invocation
-Remote method invocation is perhaps the most widely applied mechanism for controlling remote objects. It is a useful pattern for single-shot requests that lose their validity after they have been processed. Also, in order to build robust systems, RMI should not assume that a value is actually received. Failing to do so requires in a worst-case scenario accumulating many requests that can exhaust resources, or, in a "properly" flow controlled system, block the requesting application. 
+Remote method invocation is perhaps the most widely applied mechanism for controlling remote objects. It is a useful pattern for single-shot requests that lose their validity after they have been processed. Also, in order to build robust systems, RMI should not assume that a value is actually received. Failing to do so requires in a worst-case scenario accumulating many requests that can exhaust resources, or, in a "properly" flow controlled system, at best block the requesting application. 
 
 Sometimes additional control mechanisms are added to make dangling requests timeout, which adds new layers of complexity to an already brittle approach. Specifying too short of a timeout unnecessarily couples client and server, where a temporarily unresponsive server can cause unnecessary drops of requests. Timeouts that are too long cause the behavior that is described above, and at best cause applications to seem unresponsive. Cleaning up dangling requests also implies a garbage collector, which reduces predictability of a system.
 
@@ -71,9 +71,13 @@ Having said that, Corto fully supports the single-shot usecase, and integrates R
 LemonadeStore myStore = cx_resolve(NULL, "strawberrycircus");
 LemonadeStore_sell(store, 10); // May be executed remotely
 ```
- 
 
 ### Requested vs. actual values
+In control scenarios where RMI cannot be applied, the requested vs. actual pattern should be used. With this pattern, a remote application doesn't attempt to change the *actual* value of an object, but will synchronize its *requested* values. The process owning the object is then expected to take the appropriate action that reduces the gap between what is requested, and what is actual.
+
+This pattern again is closely related to ownership. The process that owns the object only owns the actual value. The requested value is owned by the remote process. This means that the requested value can be changed by anyone, whereas the actual value can only be changed by the local process, which is exactly the desired behavior.
+
+An interesting property of requested values is that they can be persisted. This makes them ideal for provisioning configuration data, where the desired state of a system can be stored in a persistent medium, which then upon system startup is synchronized to the processes that own the objects. This makes the actual vs. requested pattern much more robust than RMI. Since this pattern is state-based, it works nicely in eventually consistent systems where a process may miss intermediate (requested) states, but should *eventually* be updated to the latest state.
 
 ## Object persistency
 ### Object suspending
