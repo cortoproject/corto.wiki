@@ -1,4 +1,4 @@
-A key capability of Corto is the seamless replication of data between applications, using any technology. Seamless for us means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
+A key capability of Corto is the seamless replication of data between applications, over any technology. Seamless for us means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
 
 Data replication is a complicated topic, and thus realizing the above requires some "magic" on Corto's behalf. This page describes that magic, and is for anyone who wants to understand what makes Corto tick. The following mechanisms are best practices derived from actual distributed systems, with enhanced, carefully chosen semantics in order to make the above promise (seamless data replication) possible.
 
@@ -80,7 +80,30 @@ This pattern again is closely related to ownership. The process that owns the ob
 An interesting property of requested values is that they can be persisted. This makes them ideal for provisioning configuration data, where the desired state of a system can be stored in a persistent medium, which then upon system startup is synchronized to the processes that own the objects. This makes the actual vs. requested pattern much more robust than RMI. Since this pattern is state-based, it works nicely in eventually consistent systems where a process may miss intermediate (requested) states, but should *eventually* receive to the latest (requested) state.
 
 ## Object persistency
+Persistency is the capability of storing the value of an object for a prolonged amount of time. This doesn't necessarily have to be on a disk-based system, storing objects in memory is also a form of persistency. There are interesting side-effects when translating from one persistent medium to another, and this is an area where semantics have to be picked very carefully in order to realize behavior that is both seamless and makes sense.
 
+Suppose I have an application that creates a lemonade store object. This lemonade store contains my administration of inventory and balance. When the store/app shuts down at night, this state needs to be persisted, so it is synchronized to a database. This app could look like this:
+
+```c
+void main() {
+    Lemonade_Store myStore = Lemonade_StoreCreateChild(
+        NULL, 
+        "myStore", 
+        10, // Inventory
+        0,  // Balance
+        1); // Price
+
+    // Persist state of store
+    cxstr_createChild(NULL, "mongox", "mongodb::Connector", "");
+
+    // Expose REST interface to lemonade store for transactions
+    cxstr_createChild(NULL, "webx", "web::Connector", "{8000}");
+
+    while (1) {
+        cx_sleep(1, 0);
+    }
+}
+```
 
 ### Object suspending
 ### Object caching
