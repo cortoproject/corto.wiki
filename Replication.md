@@ -23,7 +23,10 @@ declare b
 define b with initial value &a (constructor for b is called when b is set to a)
 define a with initial value &b (constructor for a is called when a is set to b)
 ```
-This eliminates any undesired side effects, since both constructors are called when the object values are no longer in an undefined (or rather, initial) state. Still, this does not address all problems. In the above example, `b` points to a `DECLARED` object, whereas in the original object graph this might have never happened. The constructor of `b` might have depended on `a` being DEFINED (the constructor could read the value of `a`).
+This eliminates any undesired side effects, since both constructors are called when the object values are no longer in an undefined (or rather, initial) state. 
+
+### Object dependencies
+Forward declarations alone do not address the whole problem. In the above example, `b` points to a `DECLARED` object, whereas in the original object graph this might have never happened. The constructor of `b` might have depended on `a` being DEFINED (the constructor could read the value of `a`).
 
 In Corto, this problem is handled by the type system. It allows a user to express whether a reference to another object is allowed to be just `DECLARED` or whether it must be `DEFINED`. Suppose that `b` required its reference to be `DEFINED`, then Corto would have synchronized the above like this:
 ```
@@ -33,8 +36,6 @@ define a with initial value &b (construct a first)
 define b with initial value &a (b now points to a DEFINED object)
 ```
 Note that when both `a` and `b` would specify `DEFINED` as their required state, this introduces a problem. Currently, this scenario is not yet handled by Corto. **Users must take care to not imperatively create graphs where objects have cyclic `DEFINED` dependencies (they cannot be created declaratively).**
-
-### Object dependencies
 
 ## Feedback prevention
 
