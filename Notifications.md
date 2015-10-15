@@ -20,10 +20,10 @@ The object that is set as owner for this thread.
 Subscribe to an observable. This function is typically invoked by constructors of `observer` objects, and thus doesn't need to be called in user code.
 
 ###### _this
-The object that will be passed on to the observer as `this`. Typically used for instance observers (observers that are associated with a  class). When `_this` is equal to the current owner, the observer will not be triggered. (rationale: this prevents objects getting notified of its own events). When no owner is set, and this parameter is NULL, the notification will be passed to the observer.
+The object that will be passed on to the observer as `this`. Typically used for instance observers (observers that are associated with a  class). When `_this` is equal to the current owner, the observer will not be triggered. (rationale: this prevents objects getting notified of its own events). When no owner is set, and this parameter is NULL, the notification will be passed to the observer. May be NULL.
 
 ###### observer
-An `observer` object that will be invoked when a notification matches its interest. Observers are procedure objects (objects that contain code). Observers are created with the `cx_observerCreate*` functions.
+An `observer` object that will be invoked when a notification matches its interest. Observers are procedure objects (objects that contain code). Observers are created with the `cx_observerCreate*` functions. Cannot be NULL.
 
 ###### mask
 A mask that specifies the interest of the observer. The mask can be a combination of the following flags:
@@ -46,6 +46,90 @@ The event kind specifies the kind of lifecycle event an observer should be notif
 The scope modifier specifies whether to trigger just on the observable, the children of the observable or recursively on all descendants of an observable. When no scope modifier is specified, `cx_listen` will automatically add `CX_ON_SELF`.
 
 `CX_ON_VALUE` and `CX_ON_METAVALUE` are used by Corto to optimize locking mechanisms, and in the future will also be used to allow for notifications of remote objects. `CX_ON_VALUE` means that an observer might access the object value, which means that the object must be locked for as long as observers are being notified. When `CX_ON_METAVALUE` is specified, an observer indicates it is just interested in the objects metavalue, and no locking on object value is required. Additionally, future APIs will leverage the `CX_ON_METAVALUE` flag to notify observers of events that take place in another corto store, without having to synchronize the object to the local store. When neither `CX_ON_VALUE` or `CX_ON_METAVALUE` is specified, `cx_listen` will automatically add `CX_ON_VALUE`.
+
+###### observable
+The object that is subscribed for. Cannot be NULL.
+
+###### dispatcher
+An object that is of a type that implements the dispatcher interface. Dispatchers are useful when notifications need to be handled by a specific thread. Without specifying a dispatcher, notifications are delivered to the thread that triggers the event. When a dispatcher is specified, corto creates a `cx_observableEvent` object, which is then passed to the `post` method of the specified dispatcher object. The implementation of this method can then decide to store the event in an event queue, which can then be consumed by another thread.
+
+###### Returns
+Zero if success, nonzero if failed. In case of an error, use `cx_lasterr` to get a detailed error description.
+
+###### Example #1
+```c
+// Implement an observer callback. All observers have a `this` (pointing 
+// to the object passed as `this` to cx_listen) and an `observable` parameter 
+// (the object that triggered the notification).
+CX_OBSERVER(on_update) {
+    printf("update received for object '%s'\n", cx_nameof(observable));
+}
+
+// Create an observer that listens to updates of children of the root object.
+// The constructor of `observer` invokes cx_listen.
+void main() {
+    cx_observer onUpdate = cx_observerCreate(root_o, CX_ON_UPDATE | CX_ON_SCOPE, on_update);
+}
+```
+
+###### Example #2
+```c
+// Implement an observer callback. All observers have a `this` (pointing 
+// to the object passed as `this` to cx_listen) and an `observable` parameter 
+// (the object that triggered the notification).
+CX_OBSERVER(on_update) {
+    printf("update received for object '%s'\n", cx_nameof(observable));
+}
+
+// Create an observer that listens to nothing, then invoke cx_listen to 
+// subscribe for updates of children of the root object (same as above).
+void main() {
+    cx_observer onUpdate = cx_observerCreate(0, NULL, on_update);
+    if (cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, NULL)) {
+        cx_error("failed to listen for updates of children of object (%s)", cx_lasterr());
+    }
+}
+```
+
+###### Example #3
+```c
+void myDispatcher_post(cx_function f, void *result, void *args) {
+    printf("dispatcher invoked!\n");
+}
+
+// Create a dispatcher from scratch (this is *much* easier when using code
+// generation
+cx_object createDispatcher() {
+    // Create a class that implements the dispatcher interface
+    cx_class c = cx_classDeclareChild(NULL, "myDispatcher");
+    // Create the method object for the post method
+    cx_methodCreateChild(c, "post(event e)", myDispatcher_post);
+    // Let the class implement the dispatcher interface
+    cx_interfaceseqAppend(c->implements, cx_dispatcher_o);
+    // Define the class
+    if (cx_define(c)) {
+        cx_error("failed to define class ('%s')", cx_lasterr());
+        return NULL;
+    }
+    // Create an instance of the class that we just created
+    return cx_create(NULL, c);
+}
+
+// Implement an observer callback.
+CX_OBSERVER(on_update) {
+    printf("update received for object '%s'\n", cx_nameof(observable));
+}
+
+// Create an observer that listens to nothing, then invoke cx_listen to 
+// subscribe for updates of children of the root object.
+void main() {
+    cx_observer onUpdate = cx_observerCreate(0, NULL, on_update);
+    cx_object dispatcher = createDispatcher();
+    if (cx_listen(NULL, onUpdate, CX_ON_UPDATE|CX_ON_SCOPE, root_o, dispatcher)) {
+        cx_error("failed to listen for updates of children of object (%s)", cx_lasterr());
+    }
+}
+```
 
 ##### cx_int32 cx_silence(cx_object _this, cx_observer observer, cx_eventMask mask, cx_object observable);
 ##### cx_bool cx_listening(cx_object observable, cx_observer, cx_object _this);
