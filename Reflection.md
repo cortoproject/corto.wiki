@@ -134,3 +134,6 @@ Returns the owner of the object (see replication and ownership).
 
 ###### object
 The object of which to return the owner.
+
+###### Result
+The owner of the specified object. The returned object is not claimed, so no need to call cx_release.
