@@ -108,10 +108,22 @@ Suppose the store makes 3 transactions on the first day, which puts the balance 
 
 Therefore, if there is a connector in the system that has a value beyond the provided initial value, it should always be allowed to overwrite the initial value. This alone doesn't solve the issue though. We are now left with a system that temporarily exposes the initial value (until a connector decides to synchronize its latest value), even when there is a newer value available.
 
-To address this, we must leave an object in its `DECLARED` state until a value is provided from disk. Whenever an object is about to be defined, Corto will first check if there are connectors that have this object available. If this is the case, Corto will not define the object, but will leave this to the connector. This way, an object won't go to DEFINED, and thus won't expose an intermediate state.
+To address this, we must leave an object in its `DECLARED` state until a value is provided from disk. Whenever an object is about to be defined, Corto will first check if there are connectors that have this object available. If this is the case, Corto will not define the object, but will leave this to the connector. This way, an object won't go to `DEFINED`, and thus won't expose an intermediate state.
 
 Note that this may not always be a problem. In some systems it may be desirable to show the initial value, as this may increase responsiveness at startup (it's better to show something rather than nothing). However, in our lemonade store example this would be unfortunate, since the store owner might mistakingly think that he has 10 glasses in his inventory, while actually there are only 7.
 
 If the latter is a concern, a developer must take care to create the connector **before** creating the object. Otherwise, Corto has no way of knowing whether there is a connector that contains the object, which will result in the object being defined with the initial value. If this is of no concern, it doesn't matter when the connector is added to the application.
 
+To ensure that a newer state always overwrites an existing state, the timestamp of an initial value will always be 0. The timestamp will be set to a nonzero value upon the first update.
+
 ### Object caching
+Suspending objects is a mechanism for persisting objects that are locally owned. In some cases however it might be favorable to store remote objects locally for improved performance. This would typically happen whenever an object is owned by a remote intermittent source, like one that requires the internet. In such case, keeping the data in a local cache can significantly improve application availability and usability.
+
+A key concept with caching is "time to live" (TTL), or, how long can I use a value until it goes stale, and it shouldn't be used anymore. What is important to realize is that time to live is determined by the application that does the caching, not by the data provider! Two co-located automation processes in the same factory may highly depend on each others data, and as such require short TTL, whereas a mobile app that is remotely monitoring the state of a factory might use a much higher TTL.
+
+With TTL information, Corto can make intelligent decisions about whether to cache, when to poll and what technology to use. When an object has a TTL of 30 minutes, Corto can decide to poll every 15 minutes (with increasingly shorter intervals when a request fails) and cache the value locally. An ideal protocol to use for this would be REST. Alternatively, when a TTL is 500 milliseconds, Corto should attempt to use a push-based mechanism, which would trade in responsiveness for scalability.
+
+When TTL expires, and there is no connectivity with the owner of an object, remediation should occur. Replicators could for example select a new owner for the object, in case the system supports redundancy. When there is no redundancy, the safest action would be to delete the object, since interpreting its value is dangerous (if it isn't, the TTL shouldn't have expired).
+
+## Summarizing
+With the above features and semantics a system can startup, restore state, suspend, resume, cache, disconnect and reconnect from remote sources and continue to function in a scalable and performant way. This set of capabilities should meet the most demanding robustness requirements while not slowing down a system in any way, or require excessive usage of resources. Most importantly, because all of the above behavior is seamlessly integrated into a simple API, any developer should be able to build robust, scalable distributed systems.
