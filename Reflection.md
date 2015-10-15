@@ -129,6 +129,12 @@ Returns the timestamp of the last update.
 ###### object
 The object of which to return the timestamp.
 
+##### Example
+```c
+cx_time t = cx_timestampof(o);
+printf("The object was last updated at %d.%.9u.\n", t.tv_sec, t.tv_nsec);
+```
+
 ##### cx_object cx_ownerof(cx_object o)
 Returns the owner of the object (see replication and ownership).
 
@@ -137,3 +143,9 @@ The object of which to return the owner.
 
 ###### Result
 The owner of the specified object. The returned object is not claimed, so no need to call cx_release.
+
+###### Example
+```c
+if (cx_instanceof(cx_replicator_o, cx_ownerof(o))) {
+    printf("owner of the object is a replicator.\n");
+}
