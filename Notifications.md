@@ -162,7 +162,7 @@ Begin updating a non `VOID` object. This function, when successful, write-locks 
 Attempting to call this function on a `VOID` object will fail. Use `cx_update` for that.
 
 ###### Example
-```
+```c
 cx_int32 *i = cx_int32CreateChild(NULL, "i", 10);
 if (cx_updateBegin(i)) {
     *i = 20;
@@ -176,7 +176,7 @@ if (cx_updateBegin(i)) {
 *UNSTABLE* Same as `cx_updateBegin`, but won't attempt to lock the object when it is already locked.
 
 ##### cx_int32 cx_updateEnd(cx_object observable)
-Send an UPDATE notification for the provided object. 
+Send an UPDATE notification for the provided observable. `cx_updateBegin` must be called on the observable before calling `cx_updateEnd`.
 
-
-##### cx_int32 cx_updateCancel(cx_object observable);
+##### cx_int32 cx_updateCancel(cx_object observable)
+*UNSTABLE* Unlock the observable without sending a notification.
