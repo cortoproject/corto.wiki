@@ -37,6 +37,16 @@ define b with initial value &a (b now points to a DEFINED object)
 ```
 Note that when both `a` and `b` would specify `DEFINED` as their required state, this introduces a problem. Currently, this scenario is not yet handled by Corto. **Users must take care to not imperatively create graphs where objects have cyclic `DEFINED` dependencies (they cannot be created declaratively).**
 
+The following class definitions use this mechanism to enforce ordering of dependencies:
+```
+class Bar // Forward declare B
+class Foo::
+    m: Bar, state=DECLARED
+
+class Bar::
+    m: Foo, state=DEFINED
+```
+
 ## Feedback prevention
 
 ## Control and Monitoring
