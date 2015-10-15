@@ -56,7 +56,7 @@ An object that is of a type that implements the dispatcher interface. Dispatcher
 ###### Returns
 Zero if success, nonzero if failed. In case of an error, use `cx_lasterr` to get a detailed error description.
 
-###### Example #1
+###### Example #1 - simple observer
 ```c
 // Implement an observer callback. All observers have a `this` (pointing 
 // to the object passed as `this` to cx_listen) and an `observable` parameter 
@@ -73,7 +73,7 @@ void main() {
 }
 ```
 
-###### Example #2
+###### Example #2 - using cx_listen
 ```c
 // Implement an observer callback. All observers have a `this` (pointing 
 // to the object passed as `this` to cx_listen) and an `observable` parameter 
@@ -90,7 +90,7 @@ void main() {
 }
 ```
 
-###### Example #3
+###### Example #3 - using a dispatcher
 ```c
 // Implementation of the post method
 void myDispatcher_post(cx_object this, cx_event event) {
