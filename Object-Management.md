@@ -73,14 +73,17 @@ This example shows how to create a new Point type using forward declarations. Th
 ```c
 // Forward declare new struct type
 cx_struct Point = cx_declareChild(NULL, "Point", cx_struct_o); 
-// Forward declare new member type
+// Forward declare new member
 cx_member x = cx_declareChild(Point, "x", cx_member_o); 
 // Set the type of the member to int32
 cx_setref(&x->type, cx_int32_o); 
+// Define x
 cx_define(x);
-// Forward declare new member type
+// Forward declare new member
 cx_member y = cx_declareChild(Point, "y", cx_member_o); 
-cx_setref(&y->type, cx_int32_o); // Set the type of the member to int32
+// Set the type of the member to int32
+cx_setref(&y->type, cx_int32_o);
+// Define y
 cx_define(y);
 cx_define(Point);
 ```
