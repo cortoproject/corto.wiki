@@ -1,4 +1,4 @@
-A key capability of Corto is the seamless replication of data between applications, over any technology. Seamless for us means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
+A key capability of Corto is the seamless replication of data between applications, over any technology. Seamless in Corto means that for an app developer remote objects must indistinguishable from local objects, and there should be no (visible) difference between how the two are handled.
 
 Data replication is a complicated topic, and thus realizing the above requires some "magic" on Corto's behalf. This page describes that magic, and is for anyone who wants to understand what makes Corto tick. The following mechanisms are best practices derived from actual distributed systems, with enhanced, carefully chosen semantics in order to make the above promise (seamless data replication) possible.
 
